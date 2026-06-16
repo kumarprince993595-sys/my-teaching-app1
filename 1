@@ -1,0 +1,497 @@
+import React, { useState } from 'react';
+import { 
+  Home, 
+  Video, 
+  BookOpen, 
+  FileText, 
+  BarChart2, 
+  AlertTriangle, 
+  PlayCircle, 
+  Clock, 
+  Users, 
+  MessageSquare,
+  CheckCircle,
+  XCircle,
+  ChevronRight,
+  Send,
+  BookMarked
+} from 'lucide-react';
+import { 
+  BarChart, 
+  Bar, 
+  XAxis, 
+  YAxis, 
+  CartesianGrid, 
+  Tooltip, 
+  Legend, 
+  ResponsiveContainer,
+  RadarChart,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis,
+  Radar
+} from 'recharts';
+
+const MOCK_DATA = {
+  user: { name: 'Alex Student', grade: '12th Grade - Science' },
+  upcomingClasses: [
+    { id: 1, title: 'Rotational Motion - Part 3', subject: 'Physics', time: '10:00 AM', instructor: 'Dr. Sharma' },
+    { id: 2, title: 'Organic Chemistry: Aldehydes', subject: 'Chemistry', time: '02:00 PM', instructor: 'Prof. Verma' },
+  ],
+  recordedLectures: [
+    { id: 101, title: 'Newton\'s Laws of Motion', subject: 'Physics', duration: '1h 45m', date: 'Oct 12' },
+    { id: 102, title: 'Chemical Bonding', subject: 'Chemistry', duration: '2h 10m', date: 'Oct 11' },
+    { id: 103, title: 'Integration Basics', subject: 'Mathematics', duration: '1h 30m', date: 'Oct 10' },
+  ],
+  dpps: [
+    { id: 201, title: 'DPP 14: Rotational Dynamics', subject: 'Physics', questions: 15, status: 'pending' },
+    { id: 202, title: 'DPP 12: Isomerism', subject: 'Chemistry', questions: 20, status: 'completed', score: '18/20' },
+    { id: 203, title: 'Weekly Mock Test 4', subject: 'Full Syllabus', questions: 90, status: 'pending' },
+  ],
+  mistakeBook: [
+    {
+      id: 301,
+      testName: 'Weekly Mock Test 3',
+      subject: 'Physics',
+      topic: 'Kinematics',
+      question: 'A particle is thrown upward with velocity 20m/s. What is the maximum height reached? (g = 10m/s²)',
+      userAnswer: '10 m',
+      correctAnswer: '20 m',
+      explanation: 'Using v² = u² - 2gh. At max height, v=0. Therefore, 0 = (20)² - 2(10)h => 20h = 400 => h = 20m.'
+    },
+    {
+      id: 302,
+      testName: 'DPP 11: Thermodynamics',
+      subject: 'Chemistry',
+      topic: 'Entropy',
+      question: 'For a spontaneous process in an isolated system, the change in entropy is:',
+      userAnswer: 'Zero',
+      correctAnswer: 'Greater than zero',
+      explanation: 'According to the Second Law of Thermodynamics, the entropy of an isolated system always increases for a spontaneous process (ΔS > 0).'
+    }
+  ],
+  performanceData: [
+    { subject: 'Physics', accuracy: 75, attempted: 120 },
+    { subject: 'Chemistry', accuracy: 88, attempted: 150 },
+    { subject: 'Mathematics', accuracy: 65, attempted: 110 },
+  ],
+  topicRadar: [
+    { topic: 'Mechanics', score: 80, fullMark: 100 },
+    { topic: 'Electrodynamics', score: 60, fullMark: 100 },
+    { topic: 'Physical Chem', score: 90, fullMark: 100 },
+    { topic: 'Organic Chem', score: 70, fullMark: 100 },
+    { topic: 'Calculus', score: 55, fullMark: 100 },
+    { topic: 'Algebra', score: 85, fullMark: 100 },
+  ]
+};
+
+const Sidebar = ({ activeTab, setActiveTab }) => {
+  const navItems = [
+    { id: 'dashboard', label: 'Dashboard', icon: Home },
+    { id: 'live', label: 'Live Classes', icon: Video },
+    { id: 'recorded', label: 'Recorded Lectures', icon: PlayCircle },
+    { id: 'dpp', label: 'DPPs & Tests', icon: FileText },
+    { id: 'analysis', label: 'Error Analysis', icon: BarChart2 },
+    { id: 'mistakes', label: 'Mistake Book', icon: BookMarked },
+  ];
+
+  return (
+    <div className="w-64 bg-slate-900 text-white flex flex-col h-screen fixed">
+      <div className="p-6 flex items-center gap-3 border-b border-slate-800">
+        <div className="bg-indigo-500 p-2 rounded-lg">
+          <BookOpen size={24} className="text-white" />
+        </div>
+        <span className="text-xl font-bold tracking-wider">EduPro</span>
+      </div>
+      
+      <div className="flex-1 overflow-y-auto py-6">
+        <nav className="space-y-1 px-3">
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => setActiveTab(item.id)}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
+                activeTab === item.id 
+                  ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-900/50' 
+                  : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+              }`}
+            >
+              <item.icon size={20} />
+              <span className="font-medium">{item.label}</span>
+            </button>
+          ))}
+        </nav>
+      </div>
+
+      <div className="p-4 border-t border-slate-800">
+        <div className="flex items-center gap-3 px-4 py-2">
+          <div className="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-bold text-indigo-300">
+            AS
+          </div>
+          <div className="text-left">
+            <p className="text-sm font-semibold">{MOCK_DATA.user.name}</p>
+            <p className="text-xs text-slate-400">{MOCK_DATA.user.grade}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const DashboardView = ({ setActiveTab }) => (
+  <div className="space-y-6">
+    <div className="flex justify-between items-center">
+      <h1 className="text-3xl font-bold text-slate-800">Welcome back, Alex! 👋</h1>
+      <span className="bg-indigo-100 text-indigo-800 px-4 py-2 rounded-full font-semibold text-sm">
+        Next class in 45 mins
+      </span>
+    </div>
+
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {/* Upcoming Classes Widget */}
+      <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 col-span-2">
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
+            <Clock className="text-indigo-500" /> Upcoming Live Classes
+          </h2>
+          <button onClick={() => setActiveTab('live')} className="text-indigo-600 text-sm font-medium hover:underline">View All</button>
+        </div>
+        <div className="space-y-4">
+          {MOCK_DATA.upcomingClasses.map((cls) => (
+            <div key={cls.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-100 hover:border-indigo-200 transition-colors">
+              <div className="flex items-center gap-4">
+                <div className="bg-indigo-100 text-indigo-600 p-3 rounded-lg font-bold">
+                  {cls.time.split(' ')[0]}<br/><span className="text-xs">{cls.time.split(' ')[1]}</span>
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-800">{cls.title}</h3>
+                  <p className="text-sm text-slate-500">{cls.subject} • {cls.instructor}</p>
+                </div>
+              </div>
+              <button onClick={() => setActiveTab('live')} className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                Join Class
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Quick Stats Widget */}
+      <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-6">
+        <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
+          <BarChart2 className="text-emerald-500" /> Weekly Stats
+        </h2>
+        
+        <div className="bg-emerald-50 p-4 rounded-xl flex items-center gap-4 border border-emerald-100">
+          <div className="bg-emerald-100 p-3 rounded-full text-emerald-600"><CheckCircle size={24} /></div>
+          <div>
+            <p className="text-sm text-emerald-600 font-medium">DPPs Completed</p>
+            <p className="text-2xl font-bold text-emerald-700">12 / 15</p>
+          </div>
+        </div>
+
+        <div className="bg-rose-50 p-4 rounded-xl flex items-center gap-4 border border-rose-100 cursor-pointer hover:bg-rose-100 transition-colors" onClick={() => setActiveTab('mistakes')}>
+          <div className="bg-rose-100 p-3 rounded-full text-rose-600"><AlertTriangle size={24} /></div>
+          <div>
+            <p className="text-sm text-rose-600 font-medium">New Mistakes Logged</p>
+            <p className="text-2xl font-bold text-rose-700">8 Items <span className="text-xs font-normal text-rose-500 underline ml-2">Review Now</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const LiveClassView = () => {
+  const [messages, setMessages] = useState([
+    { id: 1, user: 'Rohan', text: 'Sir, can you repeat the last formula?' },
+    { id: 2, user: 'Priya', text: 'It\'s ω = v/r Rohan.' }
+  ]);
+  const [chatInput, setChatInput] = useState('');
+
+  const sendChat = (e) => {
+    e.preventDefault();
+    if(!chatInput.trim()) return;
+    setMessages([...messages, { id: Date.now(), user: 'You', text: chatInput }]);
+    setChatInput('');
+  };
+
+  return (
+    <div className="h-[calc(100vh-3rem)] flex gap-6">
+      {/* Video Area */}
+      <div className="flex-1 bg-black rounded-2xl overflow-hidden relative shadow-lg flex flex-col">
+        <div className="absolute top-4 left-4 bg-red-600 text-white px-3 py-1 rounded-full text-sm font-bold flex items-center gap-2 animate-pulse">
+          <div className="w-2 h-2 bg-white rounded-full"></div> LIVE
+        </div>
+        <div className="absolute top-4 right-4 bg-black/50 backdrop-blur text-white px-3 py-1 rounded-full text-sm flex items-center gap-2">
+          <Users size={16} /> 1,204 watching
+        </div>
+        
+        {/* Placeholder for actual video stream */}
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <Video size={64} className="text-slate-700 mx-auto mb-4" />
+            <p className="text-slate-500 font-medium">Rotational Motion - Part 3 stream is active</p>
+          </div>
+        </div>
+
+        <div className="bg-slate-900 p-4 flex justify-between items-center text-white">
+          <div>
+            <h2 className="font-bold text-lg">Rotational Motion - Part 3</h2>
+            <p className="text-slate-400 text-sm">Physics • Dr. Sharma</p>
+          </div>
+          <div className="flex gap-3">
+            <button className="bg-slate-800 hover:bg-slate-700 p-3 rounded-full transition-colors"><BookOpen size={20}/></button>
+            <button className="bg-rose-600 hover:bg-rose-700 px-6 py-2 rounded-full font-bold transition-colors">Leave Class</button>
+          </div>
+        </div>
+      </div>
+
+      {/* Chat Area */}
+      <div className="w-80 bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col overflow-hidden">
+        <div className="p-4 border-b border-slate-100 bg-slate-50 flex items-center gap-2">
+          <MessageSquare className="text-indigo-600" />
+          <h3 className="font-bold text-slate-800">Live Chat</h3>
+        </div>
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          {messages.map(msg => (
+            <div key={msg.id} className="text-sm">
+              <span className={`font-bold mr-2 ${msg.user === 'You' ? 'text-indigo-600' : 'text-slate-700'}`}>
+                {msg.user}:
+              </span>
+              <span className="text-slate-600">{msg.text}</span>
+            </div>
+          ))}
+        </div>
+        <form onSubmit={sendChat} className="p-3 border-t border-slate-100 bg-slate-50 flex gap-2">
+          <input 
+            type="text" 
+            placeholder="Ask a doubt..." 
+            className="flex-1 px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm"
+            value={chatInput}
+            onChange={(e) => setChatInput(e.target.value)}
+          />
+          <button type="submit" className="bg-indigo-600 hover:bg-indigo-700 text-white p-2 rounded-lg transition-colors">
+            <Send size={18} />
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+const RecordedLecturesView = () => (
+  <div className="space-y-6">
+    <h1 className="text-3xl font-bold text-slate-800 mb-8">Lecture Library</h1>
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {MOCK_DATA.recordedLectures.map(lec => (
+        <div key={lec.id} className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden hover:shadow-md transition-shadow cursor-pointer group">
+          <div className="h-40 bg-slate-200 relative flex items-center justify-center group-hover:bg-slate-300 transition-colors">
+            <PlayCircle size={48} className="text-indigo-500 opacity-80 group-hover:scale-110 transition-transform" />
+            <div className="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded">
+              {lec.duration}
+            </div>
+          </div>
+          <div className="p-5">
+            <div className="text-xs font-bold text-indigo-600 mb-1">{lec.subject}</div>
+            <h3 className="font-bold text-slate-800 text-lg mb-2">{lec.title}</h3>
+            <p className="text-sm text-slate-500 flex items-center gap-1"><Clock size={14}/> Recorded on {lec.date}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+const DPPsView = () => (
+  <div className="space-y-6">
+    <h1 className="text-3xl font-bold text-slate-800 mb-8">Assignments & Tests (DPPs)</h1>
+    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+      <div className="divide-y divide-slate-100">
+        {MOCK_DATA.dpps.map(dpp => (
+          <div key={dpp.id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-colors">
+            <div className="flex items-center gap-4">
+              <div className={`p-3 rounded-xl ${dpp.status === 'completed' ? 'bg-emerald-100 text-emerald-600' : 'bg-orange-100 text-orange-600'}`}>
+                <FileText size={24} />
+              </div>
+              <div>
+                <h3 className="font-bold text-slate-800 text-lg">{dpp.title}</h3>
+                <p className="text-sm text-slate-500">{dpp.subject} • {dpp.questions} Questions</p>
+              </div>
+            </div>
+            <div>
+              {dpp.status === 'completed' ? (
+                <div className="text-right">
+                  <div className="text-emerald-600 font-bold text-lg">{dpp.score}</div>
+                  <div className="text-xs text-slate-500 uppercase tracking-wider font-semibold">Score</div>
+                </div>
+              ) : (
+                <button className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg font-medium transition-colors">
+                  Start Now
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+const ErrorAnalysisView = () => (
+  <div className="space-y-6">
+    <h1 className="text-3xl font-bold text-slate-800 mb-8">Performance & Error Analysis</h1>
+    
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {/* Accuracy Bar Chart */}
+      <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+        <h2 className="text-xl font-bold text-slate-800 mb-6">Subject-wise Accuracy (%)</h2>
+        <div className="h-72">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={MOCK_DATA.performanceData} margin={{ top: 20, right: 30, left: 0, bottom: 5 }}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+              <XAxis dataKey="subject" axisLine={false} tickLine={false} />
+              <YAxis axisLine={false} tickLine={false} domain={[0, 100]} />
+              <Tooltip cursor={{fill: '#f8fafc'}} />
+              <Bar dataKey="accuracy" fill="#4f46e5" radius={[4, 4, 0, 0]} barSize={40} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* Topic Radar Chart */}
+      <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+        <h2 className="text-xl font-bold text-slate-800 mb-6">Topic Proficiency Matrix</h2>
+        <div className="h-72">
+          <ResponsiveContainer width="100%" height="100%">
+            <RadarChart cx="50%" cy="50%" outerRadius="70%" data={MOCK_DATA.topicRadar}>
+              <PolarGrid stroke="#e2e8f0" />
+              <PolarAngleAxis dataKey="topic" tick={{ fill: '#64748b', fontSize: 12 }} />
+              <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
+              <Radar name="Student" dataKey="score" stroke="#10b981" fill="#10b981" fillOpacity={0.4} />
+              <Tooltip />
+            </RadarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+    </div>
+
+    {/* Insights */}
+    <div className="bg-indigo-50 border border-indigo-100 rounded-2xl p-6">
+      <h3 className="text-lg font-bold text-indigo-900 mb-4 flex items-center gap-2">
+        <AlertTriangle className="text-indigo-600" /> AI Insights
+      </h3>
+      <ul className="space-y-3">
+        <li className="flex items-start gap-3">
+          <div className="mt-1 w-2 h-2 rounded-full bg-rose-500"></div>
+          <p className="text-indigo-800 text-sm">Your accuracy in <strong>Calculus</strong> is significantly lower (55%) than your average. Recommend reviewing integration basics.</p>
+        </li>
+        <li className="flex items-start gap-3">
+          <div className="mt-1 w-2 h-2 rounded-full bg-emerald-500"></div>
+          <p className="text-indigo-800 text-sm">Excellent performance in <strong>Physical Chemistry</strong>! You consistently score above 85%.</p>
+        </li>
+      </ul>
+    </div>
+  </div>
+);
+
+const MistakeBookView = () => {
+  const [expandedId, setExpandedId] = useState(null);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold text-slate-800 flex items-center gap-3">
+          <BookMarked className="text-rose-500" size={32} /> The Mistake Book
+        </h1>
+        <p className="text-slate-500 mt-2">Review questions you answered incorrectly to build concepts and prevent repeating errors.</p>
+      </div>
+
+      <div className="space-y-4 mt-8">
+        {MOCK_DATA.mistakeBook.map(mistake => (
+          <div key={mistake.id} className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div className="p-6 cursor-pointer hover:bg-slate-50 transition-colors" onClick={() => setExpandedId(expandedId === mistake.id ? null : mistake.id)}>
+              <div className="flex justify-between items-start mb-4">
+                <div>
+                  <span className="bg-slate-100 text-slate-600 text-xs font-bold px-2 py-1 rounded mr-2 uppercase tracking-wide">{mistake.subject}</span>
+                  <span className="text-indigo-600 text-sm font-semibold">{mistake.topic}</span>
+                </div>
+                <div className="text-xs text-slate-400 font-medium">{mistake.testName}</div>
+              </div>
+              
+              <h3 className="text-lg font-semibold text-slate-800 mb-4 leading-relaxed">
+                Q: {mistake.question}
+              </h3>
+
+              <div className="flex flex-col sm:flex-row gap-4 mb-2">
+                <div className="flex-1 bg-rose-50 border border-rose-100 rounded-lg p-3 flex items-center gap-3">
+                  <XCircle className="text-rose-500 shrink-0" size={20} />
+                  <div>
+                    <div className="text-xs text-rose-600 font-semibold mb-1">Your Answer</div>
+                    <div className="text-sm text-slate-700">{mistake.userAnswer}</div>
+                  </div>
+                </div>
+                <div className="flex-1 bg-emerald-50 border border-emerald-100 rounded-lg p-3 flex items-center gap-3">
+                  <CheckCircle className="text-emerald-500 shrink-0" size={20} />
+                  <div>
+                    <div className="text-xs text-emerald-600 font-semibold mb-1">Correct Answer</div>
+                    <div className="text-sm text-slate-700">{mistake.correctAnswer}</div>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="text-center mt-4">
+                <span className="text-indigo-600 text-sm font-medium hover:underline flex items-center justify-center gap-1">
+                  {expandedId === mistake.id ? 'Hide Explanation' : 'View Concept & Explanation'} <ChevronRight size={16} className={`transition-transform ${expandedId === mistake.id ? 'rotate-90' : ''}`} />
+                </span>
+              </div>
+            </div>
+
+            {/* Expandable Explanation Area */}
+            {expandedId === mistake.id && (
+              <div className="bg-indigo-50 border-t border-indigo-100 p-6 animate-in slide-in-from-top-2">
+                <h4 className="font-bold text-indigo-900 mb-2 flex items-center gap-2">
+                  <BookOpen size={18} /> Concept Explanation
+                </h4>
+                <p className="text-indigo-800 text-sm leading-relaxed whitespace-pre-wrap">
+                  {mistake.explanation}
+                </p>
+                <div className="mt-4 flex gap-3">
+                  <button className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                    Watch Related Lecture
+                  </button>
+                  <button className="bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                    Mark as Resolved
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function EdTechApp() {
+  const [activeTab, setActiveTab] = useState('dashboard');
+
+  return (
+    <div className="flex h-screen bg-slate-50 font-sans selection:bg-indigo-100 selection:text-indigo-900 overflow-hidden">
+      {/* Sidebar Navigation */}
+      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+      
+      {/* Main Content Area */}
+      <main className="flex-1 ml-64 overflow-y-auto p-8">
+        <div className="max-w-6xl mx-auto">
+          {activeTab === 'dashboard' && <DashboardView setActiveTab={setActiveTab} />}
+          {activeTab === 'live' && <LiveClassView />}
+          {activeTab === 'recorded' && <RecordedLecturesView />}
+          {activeTab === 'dpp' && <DPPsView />}
+          {activeTab === 'analysis' && <ErrorAnalysisView />}
+          {activeTab === 'mistakes' && <MistakeBookView />}
+        </div>
+      </main>
+    </div>
+  );
+}
